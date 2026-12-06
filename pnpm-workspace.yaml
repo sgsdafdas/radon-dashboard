@@ -35,7 +35,7 @@ minimumReleaseAgeExclude:
   - stripe-replit-sync
 
 packages:
-  - artifacts/*
+  - indoor-radon-dashboard
   - lib/*
   - lib/integrations/*
   - scripts
