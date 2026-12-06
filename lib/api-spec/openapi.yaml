@@ -1,0 +1,180 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: radon
+    description: Indoor radon dashboard data
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /radon/dashboard:
+    get:
+      operationId: getRadonDashboard
+      tags: [radon]
+      summary: Get indoor radon dashboard summaries
+      description: Returns seasonal public-building measurements and housing type and regional comparisons derived from the supplied CSV files.
+      responses:
+        "200":
+          description: Dashboard summaries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RadonDashboardResponse"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    RadonDashboardResponse:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            housingRecords:
+              type: integer
+            housingRecordsWithDistrict:
+              type: integer
+            publicBuildingRecords:
+              type: integer
+            publicBuildingCompleteSeasonRecords:
+              type: integer
+            unit:
+              type: string
+            housingReferencePeriod:
+              type: string
+            publicBuildingReferencePeriod:
+              type: string
+          required:
+            - housingRecords
+            - housingRecordsWithDistrict
+            - publicBuildingRecords
+            - publicBuildingCompleteSeasonRecords
+            - unit
+            - housingReferencePeriod
+            - publicBuildingReferencePeriod
+        seasonalSummary:
+          type: array
+          items:
+            $ref: "#/components/schemas/RadonSeasonSummary"
+        facilitySeasonalSummary:
+          type: array
+          items:
+            $ref: "#/components/schemas/RadonFacilitySeasonSummary"
+        housingTypeSummary:
+          type: array
+          items:
+            $ref: "#/components/schemas/RadonHousingTypeSummary"
+        provinceSummary:
+          type: array
+          items:
+            $ref: "#/components/schemas/RadonRegionSummary"
+        districtSummary:
+          type: array
+          items:
+            $ref: "#/components/schemas/RadonDistrictSummary"
+        publicBuildingWinterProvinceSummary:
+          type: array
+          items:
+            $ref: "#/components/schemas/RadonRegionSummary"
+        publicBuildingWinterDistrictSummary:
+          type: array
+          items:
+            $ref: "#/components/schemas/RadonDistrictSummary"
+      required:
+        - metadata
+        - seasonalSummary
+        - facilitySeasonalSummary
+        - housingTypeSummary
+        - provinceSummary
+        - districtSummary
+        - publicBuildingWinterProvinceSummary
+        - publicBuildingWinterDistrictSummary
+    RadonSeasonSummary:
+      type: object
+      properties:
+        season:
+          type: string
+        mean:
+          type: number
+        median:
+          type: number
+        count:
+          type: integer
+      required: [season, mean, median, count]
+    RadonFacilitySeasonSummary:
+      type: object
+      properties:
+        facilityType:
+          type: string
+        season:
+          type: string
+        mean:
+          type: number
+        median:
+          type: number
+        count:
+          type: integer
+      required: [facilityType, season, mean, median, count]
+    RadonHousingTypeSummary:
+      type: object
+      properties:
+        housingType:
+          type: string
+        mean:
+          type: number
+        median:
+          type: number
+        count:
+          type: integer
+      required: [housingType, mean, median, count]
+    RadonRegionSummary:
+      type: object
+      properties:
+        region:
+          type: string
+        mean:
+          type: number
+        median:
+          type: number
+        count:
+          type: integer
+      required: [region, mean, median, count]
+    RadonDistrictSummary:
+      type: object
+      properties:
+        province:
+          type: string
+        district:
+          type: string
+        mean:
+          type: number
+        median:
+          type: number
+        count:
+          type: integer
+      required: [province, district, mean, median, count]
+
